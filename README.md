@@ -1,42 +1,70 @@
-# .
+# JSON Explorer
 
-This template should help get you started developing with Vue 3 in Vite.
+A Vue 3 + Vite application for visualizing and manipulating JSON data in a tree structure.
 
-## Recommended IDE Setup
+## Run/Build Instructions
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+### Prerequisites
 
-## Recommended Browser Setup
+- Node.js (v20.19.0 or >=22.12.0)
+- npm
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd) 
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+### Setup
 
-## Type Support for `.vue` Imports in TS
-
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
+Install dependencies:
 
 ```sh
 npm install
 ```
 
-### Compile and Hot-Reload for Development
+### Development
+
+Run the development server:
 
 ```sh
 npm run dev
 ```
 
-### Type-Check, Compile and Minify for Production
+### Production Build
+
+Build the application for production:
 
 ```sh
 npm run build
 ```
+
+### Docker
+
+Run the application using Docker Compose:
+
+```sh
+docker-compose up --build
+```
+
+The application will be available at `http://localhost:5173`.
+
+## Bonus Features
+
+- **Add & Rename**: Add new nodes or rename existing ones at any level, including the root.
+- **Undo/Redo**: Full history support for all actions (add, delete, rename, move).
+- **Drag-and-Drop**: Re-parent nodes by dragging and dropping them within the tree.
+- **Formatted JSON**: Real-time view of the underlying JSON data, formatted for readability.
+
+## Technical Choices
+
+- **Vue 3 + Vite**: Chosen for performance and modern development experience.
+- **Tailwind CSS**: Used for rapid and consistent styling.
+- **Recursive Components**: `TreeNode.vue` is designed recursively to handle nested JSON structures of arbitrary depth.
+- **Composables**: Logic is extracted into composables (`useTreeData`, `useHistory`) to separate concerns and improve testability.
+  - `useHistory` implements the Memento pattern for robust Undo/Redo functionality.
+- **Single Responsibility Principle**: Components are kept small and focused (e.g., `JsonViewer` handles only display, `TreeNode` handles tree interactions).
+
+## Performance Trade-offs
+
+### `useHistory` Composable
+
+The `useHistory` composable implements the Memento pattern to provide Undo/Redo functionality. It achieves this by storing snapshots of the entire application state.
+
+- **Implementation**: It uses `JSON.parse(JSON.stringify(state))` to create deep copies of the state for every recorded action.
+- **Trade-off**: While this approach is simple and effective for small to medium-sized JSON datasets, it can become a performance bottleneck with very large datasets due to the computational cost of serialization and deserialization, as well as increased memory usage.
+- **Mitigation**: For significantly larger datasets, a more optimized approach would be recommended.
